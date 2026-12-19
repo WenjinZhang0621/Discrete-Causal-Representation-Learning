@@ -28,7 +28,7 @@ class ExperimentConfig:
     algorithm: str="PSAEM"
     bounds: BoundsConfig=field(default_factory=BoundsConfig)
     tau: Optional[float]=None
-    pen: Optional[float]=None
+    pen: Optional[float]=None  # a_N in a_N * min(abs(b), tau_N)
     max_iter: int=20
     tol: Optional[float]=None
     C: int=1
@@ -49,19 +49,28 @@ class ExperimentConfig:
     likelihood_max_states: int=65536
     likelihood_batch_size: int=256
 
+    @property
+    def a_N(self) -> Optional[float]:
+        """Configured penalty slope, stored as pen in existing plans."""
+        return self.pen
+
+    @property
+    def lambda_N(self) -> Optional[float]:
+        """Per-slope plateau using the current penalty and threshold multipliers."""
+        if self.pen is None or self.tau is None:
+            return None
+        return self.pen * self.tau
+
     def finalize(self):
         if self.profile not in {"legacy","revision"}:
             raise ValueError("profile must be 'legacy' or 'revision'")
         self.Q_type=str(self.Q_type)
         if self.J is None:
             self.J=3*self.K
-        lambda_vec=[self.N**(1/8),self.N**(2/8),self.N**(3/8)]
-        const=0.9
-        tau_vec=2*self.N**((const*(1/8))-1/2),2*self.N**((const*(2/8))-1/2),2*self.N**((const*(3/8))-1/2)
         if self.pen is None:
-            self.pen=lambda_vec[1]
+            self.pen=self.N**(1/4)
         if self.tau is None:
-            self.tau=tau_vec[1]
+            self.tau=2*self.N**(-11/40)
         if self.tol is None:
             self.tol=0.5 if self.distribution=="Bernoulli" else 0.05
         if self.epsilon is None:

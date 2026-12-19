@@ -66,6 +66,25 @@ def test_validation_parameters_and_independent_seeds():
     assert len(seen) == 45000
 
 
+def test_penalty_slope_and_plateau_across_plans():
+    for task in plans():
+        cfg, _ = make_config(task['plan']['model'])
+        scale = 4 if task['task_id'] in VALIDATED else 2
+        assert cfg.a_N == cfg.pen == cfg.N**0.25
+        assert cfg.tau == scale * cfg.N**(-0.275)
+        assert cfg.lambda_N == cfg.pen * cfg.tau
+        assert cfg.lambda_N == pytest.approx(scale * cfg.N**(-1/40))
+
+
+def test_penalty_notation_tracks_grid_overrides():
+    from dcrl.utils import TLP
+    cfg, _ = make_config(dict(N=120,K=3,pen=3.,tau=.25,pen_multiplier=.5,tau_multiplier=2.))
+    assert cfg.a_N == 1.5 and cfg.tau == .5
+    assert cfg.lambda_N == .75
+    assert cfg.pen * TLP(np.array([-.25, 0., 1.]), cfg.tau) == cfg.a_N * .25 + cfg.lambda_N
+    assert not {'a_N', 'lambda_N'}.intersection(asdict(cfg))
+
+
 def test_plan_export_refuses_changed_existing_file(tmp_path):
     tasks = plans()
     export_plans(tasks,tmp_path)

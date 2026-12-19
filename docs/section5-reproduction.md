@@ -25,9 +25,16 @@ Only tasks 39–41, 69–71 and 78–80 use the validation overrides. Their full
 recipe is listed in the README and in `configs/section5.json`; it applies
 at all three sample sizes. In particular, `kappa=0.01` is smoothing **per
 latent state**, C=3 is the Gibbs-sweep count, and the doubled threshold is
-`tau=4*N**(-0.275)`. The penalty remains `N**0.25`.
+`tau=4*N**(-0.275)`.
 `min_outer_iter=max_iter` makes the 100/400-round budget fixed. The probe
 records convergence diagnostics without an additional stopping rule.
+
+Each measurement slope `b` contributes `pen * min(abs(b), tau)` to the penalty.
+The coefficient `cfg.a_N` (`cfg.pen`) is `N**0.25` in all 90 settings.
+The plateau `cfg.lambda_N = cfg.pen * cfg.tau` is `2*N**(-1/40)` for the
+81 standard settings and `4*N**(-1/40)` for the nine with doubled thresholds.
+Both properties reflect any `pen_multiplier` or `tau_multiplier` applied to
+the corresponding inputs.
 
 The three groups were chosen after inspecting the original results and
 were subsequently evaluated on fresh independent datasets with the recipe
