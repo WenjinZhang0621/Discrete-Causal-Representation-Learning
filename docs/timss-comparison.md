@@ -1,6 +1,8 @@
-# TIMSS latent-law comparison
+# Preliminary TIMSS scale comparison
 
-The default ratio is 0.2, selected by the lowest observed-data BIC among the models and graph scales below. All graph candidates use actual multinomial sampling, with graph seed 1 fixed across the grid. The selected graph has seven edges, 131 free parameters and BIC 37367.26.
+The preliminary search used graph seed 1 across the grid and selected a resampling ratio of 0.2. The seven-edge graph for that draw has 131 free parameters and BIC 37367.26.
+
+The revised paper then compared 130 distinct CPDAGs obtained from 200 multinomial draws of 124 latent observations each. The final seven-edge graph has 131 free parameters and BIC **37352.12**. To check that selection, run `python experiments/verify_revision.py --regenerate` in the supplementary archive. The table and commands below cover the preliminary search.
 
 | Latent law | Requested ratio c | Latent samples | Edges | Log likelihood | Parameters | BIC |
 |---|---:|---:|---:|---:|---:|---:|

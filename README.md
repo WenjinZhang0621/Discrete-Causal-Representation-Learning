@@ -26,9 +26,16 @@ python -m pip install --no-deps -e .
 The pip-only setup additionally needs the Graphviz `dot` executable on PATH
 for seesaw graph PNGs. The Conda environment above supplies Graphviz.
 
+## Reproducing the revised paper
+
+* **Ball images (Section 6.2).** Run `python experiments/run_seesaw_from_dataset.py` here. The original sampling order is the default. The supplementary archive calls this option `--paper-order`.
+* **Study I.** The supplementary archive contains the paired comparison with Mixture-Oracle. DCRL fits X and Mixture-Oracle fits log X on the same 900 datasets. Both use BDeu and GES with a latent sample of size N. Run `python experiments/verify_simulations.py` from the archive to rebuild the tables.
+* **Study II.** Use the archive for the revised Model-13 graph and seeds. The Section 5 plan below documents the earlier simulation settings in this repository.
+* **TIMSS (Section 6.1).** The [scale comparison](docs/timss-comparison.md) selects the resampling ratio. For the final selection across 200 draws, run `python experiments/verify_revision.py --regenerate` from the archive containing the saved fits.
+
 ## Run
 
-To reproduce the Section 5 simulation table with the supplied settings:
+To run this repository's Section 5 simulation plan:
 
 ```bash
 python experiments/run_section5.py
@@ -170,12 +177,9 @@ The supplied plans use `evaluation_alignment="latent_sample"` to match latent
 coordinates from the final Gibbs sample. Q-support-based reference errors
 are saved separately. Matching is used only for evaluation.
 
-These plans cover general simulated measurement models. Final fitted outputs
-are now column-sum oriented in the main simulation, TIMSS and seesaw entry
-points; raw internal optimization traces are unchanged. Exactly zero column
-sums remain unresolved and are explicitly reported when available. `run_timss.py` uses one graph-sampling draw; the newer TIMSS
-200-candidate graph-constrained BIC selection and bootstrap analyses are not
-included. This release covers only the experiments documented here.
+The main simulation and TIMSS entry points orient fitted columns by their
+sums. Columns with a zero sum remain unresolved. Both seesaw entry points
+retain the original binary labels. The TIMSS command uses one graph draw.
 
 The original simulation entry point also accepts explicit options:
 
@@ -212,11 +216,19 @@ For the seesaw experiment,
 python experiments/run_seesaw.py --N 10000 --K 4 --seed 123 --bank_size 2000 --jitter 0.001 --noisy_z3 --p_up_if11 0.8 --p_up_else 0.2 --p_ball4_if_up 0.99 --p_ball4_if_down 0
 ```
 
-For the seesaw experiment using the pre-generated dataset used in the paper, which reproduces the exact seesaw results reported in the paper,
+To reproduce the paper's three-edge graph from the 10,000 saved images,
+run the following command with the default seed of 123.
 
 ```bash
-python experiments/run_seesaw_from_dataset.py --dataset_path data/seesaw/seesaw_dataset.npz
+python experiments/run_seesaw_from_dataset.py
 ```
+
+The original estimator returns the fitted probabilities in their original
+state order. Permuting those probabilities before the multinomial draw
+can change the sampled counts at a fixed seed. The graph is saved in
+`results/seesaw_from_dataset/latent_graph_estimated.npy`. The supplementary
+archive relabels the binary levels after sampling, so its coefficient signs
+and heatmap shading can differ while the graph is identical.
 
 For TIMSS, fit the original student responses and then use multinomial latent
 resampling. The fitting seed is 48 (selected by likelihood in the prior
@@ -341,7 +353,7 @@ resample size, seeds, input/sample hashes, and numerical package versions.
   * the executable CLI script for the seesaw Bernoulli experiment
 * `experiments/run_seesaw_from_dataset.py`
 
-  * the executable CLI script that uses the pre-generated seesaw dataset used in the paper and reproduces the exact seesaw results reported in the paper
+  * reproduces the paper's three-edge graph from the saved images
 * `experiments/run_timss.py`
 
   * the executable CLI script for the TIMSS experiment
